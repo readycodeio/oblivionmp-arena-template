@@ -21,15 +21,15 @@ public sealed partial class ArenaAreaEventHandlers(Arena arena, IServerEvents ev
         events.OnPlayerLeftArea -= OnPlayerLeftArea;
     }
 
-    private void OnPlayerJoinedArea(PlayerId pId, AreaId aId)
+    private void OnPlayerJoinedArea(PlayerId pId, FullAreaId aId)
     {
-        rpc.SendAreaJoined(pId, aId.ToString());
-        arena.PlayersAreas[pId] = aId.ToString();
+        rpc.SendAreaJoined(pId, aId.Area.ToString());
+        arena.PlayersAreas[pId] = aId.Area.ToString();
     }
 
-    private void OnPlayerLeftArea(PlayerId pId, AreaId aId)
+    private void OnPlayerLeftArea(PlayerId pId, FullAreaId aId)
     {
-        if (!aId.ToString().Contains("L_PersistentDungeon-1C60F"))
+        if (!aId.Area.ToString().Contains("L_PersistentDungeon-1C60F"))
             return;
 
         if (arena.Participants.TryGetValue(pId, out _))

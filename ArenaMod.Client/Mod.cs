@@ -10,28 +10,28 @@ namespace ArenaMod.Client;
 
 // The mod's entry point.
 [ModEntry]
-public sealed partial class Mod(
-    IDependencyContainer services,
-    IPlayers players,
-    IInput input,
-    ILogger logger
-)
+public sealed partial class Mod
 {
     public static string MyArea = string.Empty;
     public static bool IsInArena = false;
 
-    private RpcHandlers rpc => services.Resolve<RpcHandlers>();
+    // Runs in the scan, before anything resolves: registers the mod's services.
+    private void Register(IDependencyRegistrar services) => services.RegisterSingleton<ArenaUtils>();
 
-    // Runs once when the mod loads, before Start. Register RPC handlers, services and components.
-    private void Init()
+    // Runs after every registration, before any service starts: resolves what the mod uses and binds its keys.
+    private void Init(IDependencyResolver services)
     {
-        services.RegisterSingleton<ArenaUtils>();
+        var players = services.Resolve<IPlayers>();
+        var input = services.Resolve<IInput>();
+        var logger = services.Resolve<ILogger>();
+        var rpc = services.Resolve<RpcHandlers>();
+        var deadPlayers = services.Resolve<DetectDeadPlayerSystem>();
 
         input.RegisterKeyBind(ModifierKeys.Control | ModifierKeys.Shift, Key.P, () =>
         {
             if (players.LocalMainCharacter is { } me)
             {
-                services.Resolve<DetectDeadPlayerSystem>().HasAnnounced = false;
+                deadPlayers.HasAnnounced = false;
                 me.ResurrectLocalPlayer();
             }
         });
@@ -75,15 +75,6 @@ public sealed partial class Mod(
             if (players.LocalMainCharacter is { } me)
             {
                 logger.LogInformation("Sending request to switch position");
-                rpc.SendDemandPositionChange();
-            }
-        });
-        input.RegisterKeyBind(ModifierKeys.Control, Key.NUM_SEVEN, () =>
-        {
-            if (players.LocalMainCharacter is { } me)
-            {
-                logger.LogInformation("Sending request to switch position with local position override");
-                me.Position = RArenaCommon.Data.ArenaSpectatorStand;
                 rpc.SendDemandPositionChange();
             }
         });

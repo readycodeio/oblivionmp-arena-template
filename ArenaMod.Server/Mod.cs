@@ -7,14 +7,15 @@ namespace ArenaMod.Server;
 
 // The server mod's entry point.
 [ModEntry]
-public sealed partial class Mod(IDependencyContainer services, ILogger logger)
+public sealed partial class Mod
 {
-    private void Init()
+    private void Register(IDependencyRegistrar services)
     {
         services.RegisterSingleton<Arena>();
         services.RegisterSingleton<ArenaUtils>();
         services.RegisterSingleton<ArenaSaveFileDispatcher>();
-
-        logger.LogInformation("Arena server mod initialized");
     }
+
+    private void Init(IDependencyResolver services)
+        => services.Resolve<ILogger>().LogInformation("Arena server mod initialized");
 }

@@ -129,7 +129,7 @@ internal sealed partial class ArenaSystem(
         {
             if (arena.PlayersImmortal)
             {
-                foreach (var main in entities.Query<MainCharacter>())
+                foreach (var main in entities.Query<MainCharacter>().Entities())
                 {
                     if (arena.Participants.ContainsKey(main.PlayerId))
                     {
@@ -325,7 +325,7 @@ internal sealed partial class ArenaSystem(
         if (arena.ArenaStatus != ArenaStatus.Ongoing) 
             return;
         
-        foreach (var main in entities.Query<MainCharacter>())
+        foreach (var main in entities.Query<MainCharacter>().Entities())
         {
             if (main.ParentCellKind == ParentCellKind.Exterior)
                 return;
@@ -416,7 +416,7 @@ internal sealed partial class ArenaSystem(
     {
         logger.LogInformation("{State} players immortality!", enabled ? "Enabling" : "Lifting");
 
-        foreach (var main in entities.Query<MainCharacter>())
+        foreach (var main in entities.Query<MainCharacter>().Entities())
         {
             if (enabled)
             {

@@ -26,7 +26,7 @@ public class PlayerLossCondition(Arena arena, IEntities entities, RpcHandlers rp
 
     public override void OnUpdate()
     {
-        foreach (var main in entities.Query<MainCharacter>())
+        foreach (var main in entities.Query<MainCharacter>().Entities())
         {
             if (arena.Participants.TryGetValue(main.PlayerId, out var status) && status == ArenaParticipantStatus.Fighting)
             {

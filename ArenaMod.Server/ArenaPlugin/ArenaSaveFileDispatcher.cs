@@ -32,7 +32,7 @@ internal class ArenaSaveFileDispatcher(ILogger logger)
         {
             if (!SaveFileSlots.ContainsKey(file))
             {
-                Console.WriteLine("Loaded save file: {0}", file.Split("\\").Last());
+                logger.LogInformation("Loaded save file: {File}", file.Split("\\").Last());
                 SaveFileSlots[file] = false;
                     
             }
